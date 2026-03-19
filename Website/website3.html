@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE Nakshatra | Steady Orbit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --bg-dark: #00040a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            overflow: hidden;
+        }
+        
+        #mainCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            filter: grayscale(100%);
+            transition: filter 4.5s ease-in-out; /* Slower color bleed */
+        }
+
+        #mainCanvas.color-active {
+            filter: grayscale(0%);
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(0, 243, 255, 0.8);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+            animation: pulse 2s infinite alternate;
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.1; }
+            to { opacity: 0.8; text-shadow: 0 0 20px var(--neon-blue); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="mainCanvas"></canvas>
+    <div id="loading">ALIGNING CELESTIAL COORDINATES...</div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('loading');
+
+        let stars = [];
+        let connections = [];
+        let backgroundStars = [];
+        
+        // Configuration - Adjusted for 30% slower feel
+        const NUM_CONSTELLATIONS = 85; // Increased for better text definition
+        const MAX_STARS_PER_CONST = 15;
+        const MAX_CONNECTION_DISTANCE = 100;
+        const SPEED_FACTOR = 0.7; // Global 30% reduction
+        
+        let currentStep = 0;
+        let stepProgress = 0;
+        let maxStep = 0;
+        let phase = 'drawing'; 
+        let warpSpeedMultiplier = 0.7; 
+        let hyperspaceRotation = 0;
+
+        function init() {
+            extractTextStars();
+
+            // Ambient background stars
+            for (let i = 0; i < 1000; i++) {
+                stars.push({
+                    nx: Math.random(),
+                    ny: Math.random(),
+                    size: Math.random() * 1.0 + 0.2,
+                    isText: false
+                });
+            }
+
+            loading.style.display = 'none';
+            setupCanvas();
+            generateConstellations();
+            requestAnimationFrame(animateLoop);
+        }
+
+        function setupCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            computePolarCoordinates();
+        }
+
+        function extractTextStars() {
+            const offCanvas = document.createElement('canvas');
+            const offCtx = offCanvas.getContext('2d');
+            offCanvas.width = window.innerWidth;
+            offCanvas.height = window.innerHeight;
+
+            const fontSize = Math.min(window.innerWidth / 7.5, 120);
+            offCtx.font = `900 ${fontSize}px Orbitron`;
+            offCtx.textAlign = 'center';
+            offCtx.textBaseline = 'middle';
+            offCtx.fillStyle = 'white';
+            offCtx.fillText("CODE NAKSHATRA", offCanvas.width / 2, offCanvas.height / 2);
+
+            const data = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+            for (let y = 0; y < offCanvas.height; y += 6) { // Tighter sampling for clearer letters
+                for (let x = 0; x < offCanvas.width; x += 6) {
+                    const alpha = data[((y * offCanvas.width + x) * 4) + 3];
+                    if (alpha > 150) {
+                        stars.push({
+                            nx: x / offCanvas.width,
+                            ny: y / offCanvas.height,
+                            size: Math.random() * 1.4 + 0.6,
+                            isText: true
+                        });
+                    }
+                }
+            }
+        }
+
+        function computePolarCoordinates() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            stars.forEach(s => {
+                const sx = s.nx * canvas.width;
+                const sy = s.ny * canvas.height;
+                s.radius = Math.hypot(sx - cx, sy - cy);
+                s.baseAngle = Math.atan2(sy - cy, sx - cx);
+                s.trailColor = s.isText ? 'rgba(0, 243, 255, 0.75)' : 'rgba(255, 255, 255, 0.4)';
+            });
+        }
+
+        function generateConstellations() {
+            connections = [];
+            let unvisited = new Set(stars.map((_, i) => i));
+            let activeTips = [];
+            const textIndices = stars.map((s, i) => s.isText ? i : -1).filter(i => i !== -1);
+            
+            // Priority seeding for text formation
+            for(let i = 0; i < NUM_CONSTELLATIONS; i++) {
+                let startIdx;
+                if (i < 60 && textIndices.length > 0) {
+                    startIdx = textIndices[Math.floor(Math.random() * textIndices.length)];
+                } else {
+                    startIdx = Array.from(unvisited)[Math.floor(Math.random() * unvisited.size)];
+                }
+                if(startIdx !== undefined) {
+                    unvisited.delete(startIdx);
+                    activeTips.push(startIdx);
+                }
+            }
+
+            let step = 0;
+            while(unvisited.size > 0 && activeTips.length > 0 && step < MAX_STARS_PER_CONST) {
+                let nextTips = [];
+                for(let i = 0; i < activeTips.length; i++) {
+                    let currentIdx = activeTips[i];
+                    let currentStar = stars[currentIdx];
+                    let nearestIdx = -1;
+                    let minDist = Infinity;
+                    
+                    unvisited.forEach(unvisIdx => {
+                        let target = stars[unvisIdx];
+                        // Stronger weight to keep text stars connecting to each other
+                        let weight = (currentStar.isText && target.isText) ? 0.15 : 1.2;
+                        let d = Math.hypot((target.nx - currentStar.nx) * canvas.width, (target.ny - currentStar.ny) * canvas.height) * weight;
+                        
+                        if(d < minDist && d < MAX_CONNECTION_DISTANCE) {
+                            minDist = d;
+                            nearestIdx = unvisIdx;
+                        }
+                    });
+
+                    if(nearestIdx !== -1) {
+                        unvisited.delete(nearestIdx);
+                        connections.push({ from: currentIdx, to: nearestIdx, step: step });
+                        nextTips.push(nearestIdx);
+                    }
+                }
+                activeTips = nextTips;
+                step++;
+            }
+            maxStep = step - 1;
+        }
+
+        function animateLoop() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            if (phase === 'drawing' || phase === 'waiting') {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                connections.forEach(c => {
+                    const s1 = stars[c.from];
+                    const s2 = stars[c.to];
+                    const x1 = cx + s1.radius * Math.cos(s1.baseAngle);
+                    const y1 = cy + s1.radius * Math.sin(s1.baseAngle);
+                    const x2 = cx + s2.radius * Math.cos(s2.baseAngle);
+                    const y2 = cy + s2.radius * Math.sin(s2.baseAngle);
+
+                    if (phase === 'waiting' || c.step < currentStep) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 255, 255, 0.3)`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    } else if (c.step === currentStep) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 255, 255, 0.6)`;
+                        ctx.lineWidth = 1.2;
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x1 + (x2 - x1) * stepProgress, y1 + (y2 - y1) * stepProgress);
+                        ctx.stroke();
+                    }
+                });
+
+                if (phase === 'drawing') {
+                    stepProgress += (0.025 * SPEED_FACTOR); // Slower progress
+                    if (stepProgress >= 1) { 
+                        stepProgress = 0; 
+                        currentStep++; 
+                    }
+                    if (currentStep > maxStep) {
+                        phase = 'waiting';
+                        setTimeout(() => { 
+                            phase = 'hyperspace'; 
+                            canvas.classList.add('color-active');
+                            stars.forEach(s => { 
+                                s.warpDistance = 0; 
+                                s.warpVelocity = (Math.random() * 5 + 1.5) * SPEED_FACTOR; 
+                            });
+                        }, 3000); // 3 second pause for readability
+                    }
+                }
+
+            } else if (phase === 'hyperspace') {
+                ctx.fillStyle = 'rgba(0, 4, 10, 0.2)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                warpSpeedMultiplier *= 1.055; // Slower acceleration
+                hyperspaceRotation += 0.003 * (warpSpeedMultiplier / 4);
+                
+                let visibleCount = 0;
+                stars.forEach(s => {
+                    s.warpDistance += s.warpVelocity * warpSpeedMultiplier;
+                    const angle = s.baseAngle + hyperspaceRotation;
+                    const rad = s.radius + s.warpDistance;
+                    const x = cx + Math.cos(angle) * rad;
+                    const y = cy + Math.sin(angle) * rad;
+
+                    if (x > -100 && x < canvas.width + 100 && y > -100 && y < canvas.height + 100) {
+                        visibleCount++;
+                        ctx.beginPath();
+                        ctx.strokeStyle = s.trailColor;
+                        ctx.lineWidth = s.size;
+                        ctx.moveTo(cx + Math.cos(angle) * (rad - (s.warpVelocity * 3)), cy + Math.sin(angle) * (rad - (s.warpVelocity * 3)));
+                        ctx.lineTo(x, y);
+                        ctx.stroke();
+                    }
+                });
+
+                if (visibleCount === 0 && warpSpeedMultiplier > 15) {
+                    phase = 'deep_space';
+                    initDeepSpace();
+                }
+
+            } else {
+                ctx.fillStyle = '#00040a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                backgroundStars.forEach(s => {
+                    s.y -= (s.speed * SPEED_FACTOR);
+                    if (s.y < 0) s.y = canvas.height;
+                    ctx.fillStyle = s.color;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        function initDeepSpace() {
+            for (let i = 0; i < 400; i++) {
+                backgroundStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.1,
+                    speed: Math.random() * 0.3 + 0.05,
+                    color: Math.random() > 0.85 ? '#00f3ff' : '#ffffff'
+                });
+            }
+        }
+
+        window.onload = init;
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Recalculate to prevent stretching on resize
+            computePolarCoordinates();
+        };
+    </script>
+</body>
+</html>

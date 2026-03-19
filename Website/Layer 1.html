@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE Nakshatra | inverted Schematic Protocol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --bg-black: #00040a;
+            --cursor-x: 0px;
+            --cursor-y: 0px;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: #000;
+            color: #e2e8f0;
+            font-family: 'Space Grotesk', sans-serif;
+            height: 100%;
+            overflow: hidden;
+            cursor: none; 
+        }
+
+        /* --- BACKGROUND LAYER: INVERTED SCHEMATIC --- */
+        #schematic-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            background-color: #fff; /* White base */
+            background-image: url('image_2.png'); /* Schematic URL */
+            background-size: cover;
+            background-position: center;
+            /* Invert white to black and black lines to white */
+            filter: invert(100%); 
+        }
+
+        /* --- LAYER 1: PRELOADER --- */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            background-color: #000;
+            display: flex;
+            align-items: center; justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-in-out;
+            pointer-events: none;
+        }
+
+        .text-svg {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 85px; font-weight: 900;
+            fill: transparent; stroke: var(--neon-blue);
+            stroke-width: 1.2; stroke-dasharray: 1500;
+            stroke-dashoffset: 1500;
+            animation: formation 4s ease-in-out forwards;
+        }
+
+        @keyframes formation {
+            0% { stroke-dashoffset: 1500; }
+            100% { stroke-dashoffset: 0; filter: drop-shadow(0 0 15px var(--neon-blue)); }
+        }
+
+        /* --- LAYER 2: SITE CONTENT WITH COMET MASK --- */
+        #main-wrapper {
+            position: relative;
+            width: 100%; min-height: 100vh;
+            background-color: transparent; /* Changed from var(--bg-black) to transparent */
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            /* Dimming Revealed Content to 30% */
+            filter: brightness(30%);
+            
+            /* Spotlight effect */
+            -webkit-mask-image: radial-gradient(circle 180px at var(--cursor-x) var(--cursor-y), black 0%, transparent 100%);
+            mask-image: radial-gradient(circle 180px at var(--cursor-x) var(--cursor-y), black 0%, transparent 100%);
+        }
+
+        #main-wrapper.visible { opacity: 1; }
+
+        /* --- COMET ELEMENTS --- */
+        #trail-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        #comet-head {
+            position: fixed;
+            width: 12px; height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10001;
+            pointer-events: none;
+            /* Multi-layered glow for realism */
+            box-shadow: 
+                0 0 10px 2px #fff,
+                0 0 20px 8px rgba(176, 38, 255, 0.6),
+                0 0 40px 15px rgba(0, 243, 255, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(10, 15, 30, 0.4); /* Dark glass for contrast on schematic */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+        }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+    </style>
+</head>
+<body>
+
+    <div id="schematic-bg"></div>
+
+    <canvas id="trail-canvas"></canvas>
+    <div id="comet-head"></div>
+
+    <div id="preloader">
+        <div class="w-[90%] max-w-[1100px]">
+            <svg viewBox="0 0 1100 120" class="w-full">
+                <text x="50%" y="70%" text-anchor="middle" class="text-svg">CODE NAKSHATRA</text>
+            </svg>
+        </div>
+    </div>
+
+    <div id="main-wrapper">
+        <nav class="p-6 flex justify-between items-center relative z-10">
+            <div class="orbitron text-xl font-bold tracking-tighter text-white">
+                <span class="text-[#00f3ff]">CODE</span> NAKSHATRA
+            </div>
+        </nav>
+
+        <main class="flex flex-col items-center justify-center min-h-[80vh] px-6 text-center">
+            <div class="glass-card p-12 max-w-3xl">
+                <h2 class="orbitron text-[#00f3ff] text-xs tracking-[0.5em] mb-4">SEARCH PROTOCOL ACTIVE</h2>
+                <h1 class="orbitron text-5xl md:text-7xl font-black text-white mb-8 uppercase leading-none">
+                    Halley <br> <span class="text-purple-500">Observation</span>
+                </h1>
+                <p class="text-gray-400 font-light text-lg mb-10 leading-relaxed">
+                    The preloader void is strictly 0% brightness. Use the passing comet to illuminate the schematics and telemetry data at 20% intensity.
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('trail-canvas');
+        const ctx = canvas.getContext('2d');
+        const cometHead = document.getElementById('comet-head');
+        const mainWrapper = document.getElementById('main-wrapper');
+        const preloader = document.getElementById('preloader');
+
+        let particles = [];
+        let mouse = { x: 0, y: 0, lastX: 0, lastY: 0 };
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+
+            cometHead.style.left = mouse.x + 'px';
+            cometHead.style.top = mouse.y + 'px';
+            mainWrapper.style.setProperty('--cursor-x', mouse.x + 'px');
+            mainWrapper.style.setProperty('--cursor-y', mouse.y + 'px');
+
+            // Calculate movement angle for directional tail
+            const dx = mouse.x - mouse.lastX;
+            const dy = mouse.y - mouse.lastY;
+            const angle = Math.atan2(dy, dx);
+            const speed = Math.hypot(dx, dy);
+
+            // Spawn particles based on movement
+            if (speed > 1) {
+                for (let i = 0; i < 5; i++) {
+                    particles.push(new CometParticle(mouse.x, mouse.y, angle));
+                }
+            }
+
+            mouse.lastX = mouse.x;
+            mouse.lastY = mouse.y;
+        });
+
+        class CometParticle {
+            constructor(x, y, angle) {
+                this.x = x;
+                this.y = y;
+                // Move in opposite direction of mouse + slight randomness
+                const reverseAngle = angle + Math.PI;
+                const spread = (Math.random() - 0.5) * 0.4;
+                const speed = Math.random() * 4 + 1;
+
+                this.vx = Math.cos(reverseAngle + spread) * speed;
+                this.vy = Math.sin(reverseAngle + spread) * speed;
+                
+                this.life = 1.0;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.size = Math.random() * 6 + 2;
+                
+                // Color palette based on the Halley images
+                const colors = ['#ffffff', '#b026ff', '#7000ff', '#00f3ff', '#4b0082'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+                this.size *= 0.96; // Shrink as it dies
+            }
+
+            draw() {
+                ctx.globalAlpha = this.life * 0.6;
+                ctx.fillStyle = this.color;
+                
+                // Draw soft glow circles for gas effect
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Occasional "star" sparkle in the tail
+                if (Math.random() > 0.98) {
+                    ctx.fillStyle = "#fff";
+                    ctx.fillRect(this.x, this.y, 2, 2);
+                }
+            }
+        }
+
+        function animate() {
+            // Clears trail canvas but doesn't affect the static background layer
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('load', () => {
+            animate();
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                mainWrapper.classList.add('visible');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                    document.body.style.overflowY = 'auto';
+                }, 800);
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

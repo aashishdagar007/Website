@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layer 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #b026ff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #00040a; 
+            overflow: hidden; 
+            font-family: 'Space Grotesk', sans-serif;
+            color: #e2e8f0;
+            scroll-behavior: smooth;
+        }
+        
+        h1, h2, h3, .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #mainCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            /* Starts completely Black and White */
+            filter: grayscale(100%);
+            transition: filter 3s ease-out;
+        }
+
+        /* Triggered when the main website is revealed */
+        #mainCanvas.color-active {
+            filter: grayscale(0%);
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            animation: pulse 1.5s infinite alternate;
+            z-index: 50;
+            font-family: 'Orbitron', sans-serif;
+            filter: grayscale(100%); /* B&W Loader */
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.3; text-shadow: 0 0 0px var(--neon-blue); }
+            to { opacity: 1; text-shadow: 0 0 15px var(--neon-blue); }
+        }
+
+        #site-content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none; 
+            transition: opacity 3s ease-in-out;
+        }
+
+        #site-content.revealed {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .glass-panel {
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .neon-border:hover {
+            box-shadow: 0 0 15px var(--neon-blue), inset 0 0 10px var(--neon-blue);
+            border-color: var(--neon-blue);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #00040a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 243, 255, 0.3); 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 243, 255, 0.6); 
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="mainCanvas"></canvas>
+    <div id="loading">CALIBRATING TELESCOPES...</div>
+
+    <div id="site-content">
+        <!-- Navbar -->
+        <nav class="fixed w-full z-50 glass-panel border-b-0 py-4 transition-all duration-300" id="navbar">
+            <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                <div class="text-2xl font-bold orbitron tracking-widest text-white flex items-center gap-2">
+                    <span class="text-[#00f3ff]">CODE</span> NAKSHATRA
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm tracking-widest font-semibold text-gray-300">
+                    <a href="#about" class="hover:text-[#00f3ff] transition-colors">MISSION</a>
+                    <a href="#tracks" class="hover:text-[#00f3ff] transition-colors">TRACKS</a>
+                    <a href="#timeline" class="hover:text-[#00f3ff] transition-colors">TIMELINE</a>
+                </div>
+                <button class="px-6 py-2 border border-[#b026ff] text-[#b026ff] rounded-full orbitron text-sm font-bold tracking-wider hover:bg-[#b026ff] hover:text-white transition-all shadow-[0_0_15px_rgba(176,38,255,0.3)] hover:shadow-[0_0_25px_rgba(176,38,255,0.6)]">
+                    INITIATE LAUNCH
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="relative h-screen flex flex-col items-center justify-center text-center px-4 pt-20">
+            <div class="glass-panel p-10 md:p-16 rounded-3xl max-w-4xl border-t border-white/10 relative overflow-hidden">
+                <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#b026ff] rounded-full blur-[100px] opacity-30"></div>
+                <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#00f3ff] rounded-full blur-[100px] opacity-30"></div>
+                
+                <h2 class="text-[#00f3ff] orbitron tracking-[0.3em] text-sm md:text-base mb-4 font-bold uppercase">A Deep Space Hackathon</h2>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-black orbitron mb-6 text-white leading-tight">
+                    CODE <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00f3ff] to-[#b026ff] neon-text">NAKSHATRA</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 font-light leading-relaxed">
+                    Join the ultimate 48-hour interstellar coding expedition. Map new constellations of logic, build cosmic solutions, and journey beyond the boundaries of innovation.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                    <button class="px-8 py-4 bg-gradient-to-r from-[#00f3ff] to-[#0088ff] text-black rounded-full orbitron font-bold tracking-wider hover:scale-105 transition-transform shadow-[0_0_20px_rgba(0,243,255,0.4)]">
+                        REGISTER NOW
+                    </button>
+                    <button class="px-8 py-4 glass-panel border border-white/20 text-white rounded-full orbitron font-bold tracking-wider hover:bg-white/10 transition-colors">
+                        EXPLORE LOGS
+                    </button>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 animate-bounce text-gray-500">
+                <p class="text-xs orbitron tracking-[0.2em] mb-2">SCROLL TO DESCEND</p>
+                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+            </div>
+        </section>
+
+        <!-- About Mission -->
+        <section id="about" class="py-24 relative z-10 bg-gradient-to-b from-transparent to-[#00040a]">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="flex flex-col md:flex-row gap-16 items-center">
+                    <div class="w-full md:w-1/2">
+                        <h2 class="text-3xl md:text-5xl orbitron font-bold text-white mb-6">THE <span class="text-[#b026ff]">MISSION</span></h2>
+                        <p class="text-gray-400 text-lg mb-6 leading-relaxed">
+                            Code Nakshatra is not just a hackathon; it is an expedition into the unknown. For 48 hours, the brightest minds in the galaxy will converge to solve complex problems, creating digital constellations that will light up the future of technology.
+                        </p>
+                        <p class="text-gray-400 text-lg leading-relaxed">
+                            Whether you are a frontend astronaut exploring UI/UX nebulas or a backend engineer reinforcing the dark matter infrastructure, there is a place for your ship in our fleet.
+                        </p>
+                        <div class="grid grid-cols-2 gap-6 mt-10">
+                            <div class="glass-panel p-6 rounded-xl border-l-4 border-[#00f3ff]">
+                                <h3 class="orbitron text-3xl font-bold text-white mb-1">48<span class="text-sm text-[#00f3ff]">HRS</span></h3>
+                                <p class="text-gray-500 text-sm tracking-wider">OF CODING</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-xl border-l-4 border-[#b026ff]">
+                                <h3 class="orbitron text-3xl font-bold text-white mb-1">100<span class="text-sm text-[#b026ff]">+</span></h3>
+                                <p class="text-gray-500 text-sm tracking-wider">ASTRONAUTS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 relative">
+                        <div class="aspect-square rounded-full border border-white/10 flex items-center justify-center p-8 relative animate-[spin_60s_linear_infinite]">
+                            <div class="absolute inset-0 rounded-full border border-dashed border-[#00f3ff]/30 m-4"></div>
+                            <div class="absolute inset-0 rounded-full border border-dashed border-[#b026ff]/30 m-12"></div>
+                            <div class="w-32 h-32 bg-gradient-to-br from-[#00f3ff] to-[#b026ff] rounded-full blur-[50px] opacity-50"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tracks -->
+        <section id="tracks" class="py-24 bg-[#00040a]/90 relative z-10">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl orbitron font-bold text-white mb-4">CONSTELLATION <span class="text-[#00f3ff]">TRACKS</span></h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Align your ideas with these cosmic themes.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-panel p-8 rounded-2xl neon-border transition-all duration-300 group cursor-pointer border-transparent">
+                        <div class="w-14 h-14 rounded-full bg-[#00f3ff]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <span class="text-2xl">🌌</span>
+                        </div>
+                        <h3 class="text-xl orbitron font-bold text-white mb-3">Nebula</h3>
+                        <p class="text-[#00f3ff] text-sm font-semibold mb-2">AI & MACHINE LEARNING</p>
+                        <p class="text-gray-400 text-sm">Harness the power of neural networks to birth new intelligence from the dust of raw data.</p>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl neon-border transition-all duration-300 group cursor-pointer border-transparent">
+                        <div class="w-14 h-14 rounded-full bg-[#b026ff]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <span class="text-2xl">🪐</span>
+                        </div>
+                        <h3 class="text-xl orbitron font-bold text-white mb-3">Event Horizon</h3>
+                        <p class="text-[#b026ff] text-sm font-semibold mb-2">CYBERSECURITY</p>
+                        <p class="text-gray-400 text-sm">Defend the digital realm from the gravitational pull of malicious threats and zero-day vulnerabilities.</p>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl neon-border transition-all duration-300 group cursor-pointer border-transparent">
+                        <div class="w-14 h-14 rounded-full bg-blue-500/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <span class="text-2xl">🔗</span>
+                        </div>
+                        <h3 class="text-xl orbitron font-bold text-white mb-3">Dark Matter</h3>
+                        <p class="text-blue-400 text-sm font-semibold mb-2">WEB3 & BLOCKCHAIN</p>
+                        <p class="text-gray-400 text-sm">Build decentralized, invisible infrastructure that holds the modern financial galaxy together.</p>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl neon-border transition-all duration-300 group cursor-pointer border-transparent">
+                        <div class="w-14 h-14 rounded-full bg-yellow-500/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <span class="text-2xl">🚀</span>
+                        </div>
+                        <h3 class="text-xl orbitron font-bold text-white mb-3">Open Orbit</h3>
+                        <p class="text-yellow-400 text-sm font-semibold mb-2">OPEN INNOVATION</p>
+                        <p class="text-gray-400 text-sm">No boundaries. Create software, hardware, or interstellar tools limited only by your imagination.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-10 bg-[#000205] border-t border-white/5 relative z-10 text-center">
+            <div class="orbitron text-2xl font-bold text-white mb-4">
+                <span class="text-[#00f3ff]">CODE</span> NAKSHATRA
+            </div>
+            <p class="text-gray-500 text-sm mb-6">Initiating the future of code. Made with 💫 for the Hackathon.</p>
+            <div class="text-gray-600 text-xs tracking-widest uppercase">
+                &copy; 2026 Code Nakshatra. All Systems Operational.
+            </div>
+        </footer>
+    </div>
+
+    <!-- Animation Logic Script -->
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('loading');
+        const siteContent = document.getElementById('site-content');
+
+        let stars = [];
+        let connections = [];
+        
+        // Configuration
+        const NUM_CONSTELLATIONS = 50; 
+        const MAX_STARS_PER_CONST = 6;
+        const MAX_CONNECTION_DISTANCE = 150;
+        const BRIGHTNESS_THRESHOLD = 180;
+        const MIN_STAR_DISTANCE = 15;
+
+        // Animation states
+        let currentStep = 0;
+        let stepProgress = 0;
+        let maxStep = 0;
+        
+        let phase = 'drawing'; // 'drawing', 'waiting', 'hyperspace', 'deep_space'
+        let siteRevealed = false;
+
+        // Hyperspace & Deep Space variables
+        let warpSpeedMultiplier = 1;
+        let hyperspaceRotation = 0; // Added rotation tracking for hyperspace jump
+        let backgroundStars = [];
+        let meteors = [];
+
+        // Load image invisibly for data extraction only
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = "image_c44044.png";
+
+        img.onload = () => {
+            loading.style.display = 'none';
+            extractStars();
+            setupCanvas();
+            startAnimation();
+        };
+
+        // Fallback if image fails to load
+        img.onerror = () => {
+            loading.style.display = 'none';
+            generateRandomStars();
+            setupCanvas();
+            startAnimation();
+        };
+
+        function setupCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            computePolarCoordinates();
+        }
+
+        window.addEventListener('resize', () => {
+            if (stars.length > 0 && phase !== 'deep_space') {
+                setupCanvas();
+            } else if (phase === 'deep_space') {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        function extractStars() {
+            stars = [];
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = img.naturalWidth || window.innerWidth;
+            offCanvas.height = img.naturalHeight || window.innerHeight;
+            const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+            
+            try {
+                offCtx.drawImage(img, 0, 0);
+                const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+                
+                for (let y = 0; y < offCanvas.height; y += 5) {
+                    for (let x = 0; x < offCanvas.width; x += 5) {
+                        const i = (y * offCanvas.width + x) * 4;
+                        const r = imgData[i];
+                        const g = imgData[i+1];
+                        const b = imgData[i+2];
+                        
+                        const brightness = (r + g + b) / 3;
+                        
+                        if (brightness > BRIGHTNESS_THRESHOLD) {
+                            let isNewStar = true;
+                            for (let s of stars) {
+                                const dist = Math.hypot(s.nx * offCanvas.width - x, s.ny * offCanvas.height - y);
+                                if (dist < MIN_STAR_DISTANCE) {
+                                    isNewStar = false;
+                                    break;
+                                }
+                            }
+                            
+                            if (isNewStar) {
+                                stars.push({
+                                    nx: x / offCanvas.width,
+                                    ny: y / offCanvas.height,
+                                    size: Math.random() * 1.5 + 0.5
+                                });
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                // Fallback handled
+            }
+
+            for (let i = 0; i < 1200; i++) {
+                stars.push({
+                    nx: Math.random(),
+                    ny: Math.random(), 
+                    size: Math.random() * 1.2 + 0.3
+                });
+            }
+
+            if (stars.length < 50) generateRandomStars();
+        }
+
+        function generateRandomStars() {
+            stars = [];
+            for (let i = 0; i < 2000; i++) {
+                stars.push({
+                    nx: Math.random(),
+                    ny: Math.random(), 
+                    size: Math.random() * 1.5 + 0.5
+                });
+            }
+        }
+
+        function computePolarCoordinates() {
+            const cx = canvas.width * 0.6;
+            const cy = canvas.height * 0.5; 
+            
+            stars.forEach(s => {
+                const sx = s.nx * canvas.width;
+                const sy = s.ny * canvas.height;
+                s.radius = Math.hypot(sx - cx, sy - cy);
+                s.baseAngle = Math.atan2(sy - cy, sx - cx);
+                
+                if (!s.trailColor) {
+                    const horizon = canvas.height * 0.55; 
+                    
+                    if (sy > horizon) {
+                        const depth = Math.min(1, (sy - horizon) / (canvas.height - horizon));
+                        let hue;
+                        if (depth < 0.5) {
+                            hue = 260 + (depth * 2 * 70); 
+                        } else {
+                            hue = 330 + ((depth - 0.5) * 2 * 50); 
+                        }
+                        const light = 55 + (Math.random() * 25);
+                        s.trailColor = `hsla(${hue % 360}, 85%, ${light}%, 0.55)`;
+                    } else {
+                        let hue = 210, sat = 80, light = 70;
+                        const rand = Math.random();
+                        if (rand > 0.8) { hue = 40; sat = 40; light = 80; } 
+                        else if (rand > 0.5) { hue = 220; sat = 100; light = 90; } 
+                        else if (rand > 0.3) { sat = 0; light = 100; } 
+                        s.trailColor = `hsla(${hue}, ${sat}%, ${light}%, 0.45)`;
+                    }
+                }
+            });
+        }
+
+        function generateConstellations() {
+            connections = [];
+            stars.forEach(s => s.isConnected = false); 
+            let unvisited = new Set(stars.map((_, i) => i));
+            let activeTips = [];
+            
+            for(let i = 0; i < NUM_CONSTELLATIONS; i++) {
+                if(unvisited.size === 0) break;
+                let arr = Array.from(unvisited);
+                let startIdx = arr[Math.floor(Math.random() * arr.length)];
+                unvisited.delete(startIdx);
+                activeTips.push(startIdx);
+            }
+
+            let step = 0;
+            while(unvisited.size > 0 && activeTips.length > 0 && step < MAX_STARS_PER_CONST) {
+                let nextTips = [];
+                for(let i = 0; i < activeTips.length; i++) {
+                    if(unvisited.size === 0) break;
+                    let currentIdx = activeTips[i];
+                    let currentStar = stars[currentIdx];
+                    
+                    let nearestIdx = -1;
+                    let minDist = Infinity;
+                    
+                    for(let unvisIdx of unvisited) {
+                        let targetStar = stars[unvisIdx];
+                        let dx = (targetStar.nx - currentStar.nx) * window.innerWidth;
+                        let dy = (targetStar.ny - currentStar.ny) * window.innerHeight;
+                        let dist = Math.hypot(dx, dy);
+                        
+                        if(dist < minDist && dist < MAX_CONNECTION_DISTANCE) {
+                            minDist = dist;
+                            nearestIdx = unvisIdx;
+                        }
+                    }
+                    
+                    if(nearestIdx !== -1) {
+                        unvisited.delete(nearestIdx);
+                        connections.push({ from: currentIdx, to: nearestIdx, step: step });
+                        stars[currentIdx].isConnected = true; 
+                        stars[nearestIdx].isConnected = true; 
+                        nextTips.push(nearestIdx);
+                    }
+                }
+                activeTips = nextTips;
+                step++;
+            }
+            maxStep = step - 1;
+        }
+
+        function startAnimation() {
+            generateConstellations();
+            currentStep = 0;
+            stepProgress = 0;
+            phase = 'drawing';
+            requestAnimationFrame(animateLoop);
+        }
+
+        // TRIGGER THE WEBSITE REVEAL AND COLOR BLEED
+        function revealWebsite() {
+            document.body.style.overflow = 'auto'; // Enable scrolling
+            siteContent.classList.add('revealed');
+            canvas.classList.add('color-active'); // Removes Grayscale over 3s
+        }
+
+        function initDeepSpaceBackground() {
+            backgroundStars = [];
+            meteors = [];
+            for (let i = 0; i < 400; i++) {
+                let color = '#ffffff';
+                const r = Math.random();
+                if (r > 0.9) color = '#00f3ff';      // Neon blue
+                else if (r > 0.8) color = '#b026ff'; // Neon purple
+
+                backgroundStars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: Math.random() * 1.5 + 0.2,
+                    speed: Math.random() * 0.3 + 0.05,
+                    brightness: Math.random() * 0.8 + 0.2,
+                    color: color
+                });
+            }
+        }
+
+        function animateLoop(timestamp) {
+            const cx = canvas.width * 0.6;
+            const cy = canvas.height * 0.5;
+
+            // --- 1. EARLY PHASES: CONSTELLATIONS ---
+            if (phase === 'drawing' || phase === 'waiting') {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const currentPositions = stars.map(s => {
+                    return {
+                        x: cx + s.radius * Math.cos(s.baseAngle),
+                        y: cy + s.radius * Math.sin(s.baseAngle),
+                        size: s.size
+                    };
+                });
+
+                // Draw Faint Background Stars
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.shadowBlur = 0;
+                currentPositions.forEach((pos) => {
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, pos.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Draw Active Constellations & Connections 
+                ctx.lineCap = 'round';
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.8)'; // Set to white for B&W pass
+
+                connections.forEach(c => {
+                    const p1 = currentPositions[c.from];
+                    const p2 = currentPositions[c.to];
+
+                    if (phase === 'waiting' || c.step < currentStep) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 255, 255, 0.6)`;
+                        ctx.lineWidth = 1.2;
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.arc(p1.x, p1.y, p1.size + 0.5, 0, Math.PI * 2);
+                        ctx.arc(p2.x, p2.y, p2.size + 0.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                    } else if (phase === 'drawing' && c.step === currentStep) {
+                        const currX = p1.x + (p2.x - p1.x) * stepProgress;
+                        const currY = p1.y + (p2.y - p1.y) * stepProgress;
+                        
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 255, 255, 0.8)`;
+                        ctx.lineWidth = 1.5;
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(currX, currY);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.arc(p1.x, p1.y, p1.size + 0.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.beginPath();
+                        ctx.fillStyle = 'rgba(255, 255, 255, 1)';
+                        ctx.arc(currX, currY, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                if (phase === 'drawing') {
+                    stepProgress += 0.03; 
+                    if (stepProgress >= 1) {
+                        stepProgress = 0;
+                        currentStep++;
+                    }
+                    if (currentStep > maxStep) {
+                        phase = 'waiting';
+                        setTimeout(() => {
+                            phase = 'hyperspace'; 
+                            warpSpeedMultiplier = 0.05; // Wind-up smoothness fix
+                            hyperspaceRotation = 0; // Initialize rotation angle
+                            stars.forEach(s => {
+                                s.warpDistance = 0;
+                                s.warpVelocity = Math.random() * 4 + 2; 
+                            });
+                        }, 500); 
+                    }
+                }
+
+            } else if (phase === 'hyperspace') {
+                // --- 2. HYPERSPACE JUMP PHASE ---
+                
+                // Smoother motion blur fade effect
+                ctx.fillStyle = 'rgba(0, 4, 10, 0.4)'; 
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                warpSpeedMultiplier *= 1.08; // Smooth exponential acceleration
+                hyperspaceRotation += 0.015 * warpSpeedMultiplier; // Clockwise rotation
+                
+                let starsOnScreen = 0;
+                
+                ctx.lineCap = 'round';
+                stars.forEach(s => {
+                    s.warpDistance += s.warpVelocity * warpSpeedMultiplier;
+                    
+                    const currentAngle = s.baseAngle + hyperspaceRotation;
+                    const currentRadius = s.radius + s.warpDistance;
+                    
+                    const outX = cx + Math.cos(currentAngle) * currentRadius;
+                    const outY = cy + Math.sin(currentAngle) * currentRadius;
+                    
+                    // Create continuous smooth tail
+                    const streakLen = s.warpVelocity * warpSpeedMultiplier * 2.5; 
+                    const tailRadius = Math.max(0, currentRadius - streakLen);
+                    
+                    // The tail slightly lags behind in the rotation to create a curved spiral streak
+                    const tailAngle = currentAngle - (0.015 * warpSpeedMultiplier);
+                    const tailX = cx + Math.cos(tailAngle) * tailRadius;
+                    const tailY = cy + Math.sin(tailAngle) * tailRadius;
+                    
+                    // Only draw and count if it hasn't flown far off the screen
+                    if (outX > -200 && outX < canvas.width + 200 && outY > -200 && outY < canvas.height + 200) {
+                        starsOnScreen++;
+                        
+                        ctx.beginPath();
+                        ctx.strokeStyle = s.trailColor || '#ffffff';
+                        ctx.lineWidth = s.size * 1.5;
+                        
+                        // Draw the continuous stretching light streak from tail to front
+                        ctx.moveTo(tailX, tailY);
+                        ctx.lineTo(outX, outY);
+                        ctx.stroke();
+                    }
+                });
+                
+                // When all stars warp out, trigger website
+                if (starsOnScreen === 0 && warpSpeedMultiplier > 10) {
+                    phase = 'deep_space';
+                    initDeepSpaceBackground();
+                    if (!siteRevealed) {
+                        siteRevealed = true;
+                        revealWebsite();
+                    }
+                }
+
+            } else if (phase === 'deep_space') {
+                // --- 3. CALM DEEP SPACE BACKGROUND PHASE ---
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw slow drifting background stars
+                backgroundStars.forEach(s => {
+                    s.y -= s.speed;
+                    s.x -= s.speed * 0.2; // slight drift
+                    
+                    if (s.y < 0) s.y = canvas.height;
+                    if (s.x < 0) s.x = canvas.width;
+                    
+                    ctx.globalAlpha = s.brightness;
+                    ctx.fillStyle = s.color;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1.0;
+
+                // Randomly spawn Neon Shooting Stars (Meteors)
+                if (Math.random() < 0.02) { 
+                    meteors.push({
+                        x: Math.random() * canvas.width * 1.2, 
+                        y: -50,
+                        length: Math.random() * 100 + 50,
+                        speed: Math.random() * 12 + 10,
+                        thickness: Math.random() * 2 + 1,
+                        angle: Math.PI / 4 + (Math.random() * 0.1 - 0.05),
+                        colorRGB: Math.random() > 0.6 ? '255, 255, 255' : (Math.random() > 0.5 ? '0, 243, 255' : '176, 38, 255')
+                    });
+                }
+
+                // Draw and update Meteors
+                for (let i = meteors.length - 1; i >= 0; i--) {
+                    let m = meteors[i];
+                    m.x -= Math.cos(m.angle) * m.speed;
+                    m.y += Math.sin(m.angle) * m.speed;
+                    
+                    const grad = ctx.createLinearGradient(m.x, m.y, m.x + Math.cos(m.angle) * m.length, m.y - Math.sin(m.angle) * m.length);
+                    grad.addColorStop(0, `rgba(${m.colorRGB}, 1)`);
+                    grad.addColorStop(1, `rgba(${m.colorRGB}, 0)`);
+                    
+                    ctx.beginPath();
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = m.thickness;
+                    ctx.lineCap = 'round';
+                    ctx.moveTo(m.x, m.y);
+                    ctx.lineTo(m.x + Math.cos(m.angle) * m.length, m.y - Math.sin(m.angle) * m.length);
+                    ctx.stroke();
+                    
+                    // Remove if completely off screen
+                    if (m.y > canvas.height + 200 || m.x < -200) {
+                        meteors.splice(i, 1);
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // Navbar blur effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-[#00040a]/80');
+                nav.classList.remove('border-b-0');
+                nav.classList.add('border-b', 'border-white/10');
+            } else {
+                nav.classList.remove('bg-[#00040a]/80', 'border-b', 'border-white/10');
+                nav.classList.add('border-b-0');
+            }
+        });
+    </script>
+</body>
+</html>
